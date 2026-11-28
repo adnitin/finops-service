@@ -1,20 +1,18 @@
 package com.finops.common.filter;
 
+import com.finops.common.exception.RateLimitExceededException;
 import io.github.bucket4j.Bucket;
 import io.github.bucket4j.ConsumptionProbe;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.util.AntPathMatcher;
-import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.filter.OncePerRequestFilter;
 import org.springframework.web.servlet.HandlerExceptionResolver;
 
@@ -100,24 +98,5 @@ public class RateLimitingFilter extends OncePerRequestFilter {
         }
         String remoteAddr = request.getRemoteAddr();
         return (remoteAddr != null && !remoteAddr.isBlank()) ? remoteAddr : "unknown";
-    }
-
-    /**
-     * Exception raised when an IP exceeds the authentication endpoint rate limit.
-     */
-    @Getter
-    @ResponseStatus(HttpStatus.TOO_MANY_REQUESTS)
-    public static class RateLimitExceededException extends RuntimeException {
-
-        private final long retryAfterSeconds;
-
-        public RateLimitExceededException(String message) {
-            this(message, 60L);
-        }
-
-        public RateLimitExceededException(String message, long retryAfterSeconds) {
-            super(message);
-            this.retryAfterSeconds = retryAfterSeconds;
-        }
     }
 }
