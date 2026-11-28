@@ -2,6 +2,7 @@ package com.finops.common.crypto;
 
 import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -28,6 +29,7 @@ import java.util.Base64;
  *   <li>Storage format: Base64-encoded representation of {@code [12-byte IV || ciphertext || 16-byte auth tag]}</li>
  * </ul>
  */
+@Slf4j
 @Converter
 @Component
 public class AesGcmStringConverter implements AttributeConverter<String, String> {
@@ -54,6 +56,7 @@ public class AesGcmStringConverter implements AttributeConverter<String, String>
         this.secretKey = initSecretKey(base64Key);
         staticSecretKey = this.secretKey;
         this.secureRandom = new SecureRandom();
+        log.info("Initialized AesGcmStringConverter with 256-bit AES-GCM key");
     }
 
     /**
@@ -126,8 +129,10 @@ public class AesGcmStringConverter implements AttributeConverter<String, String>
             byteBuffer.put(iv);
             byteBuffer.put(cipherTextWithTag);
 
+            log.debug("Encrypted attribute payload using AES-256-GCM");
             return Base64.getEncoder().encodeToString(byteBuffer.array());
         } catch (GeneralSecurityException e) {
+            log.error("Failed to encrypt attribute using AES-256-GCM: {}", e.getMessage());
             throw new IllegalStateException("Failed to encrypt attribute using AES-256-GCM", e);
         }
     }
@@ -149,10 +154,13 @@ public class AesGcmStringConverter implements AttributeConverter<String, String>
             try {
                 cipherBytes = Base64.getDecoder().decode(dbData);
             } catch (IllegalArgumentException e) {
+                log.warn("Rejected encrypted database column containing invalid Base64");
                 throw new IllegalStateException("Encrypted database column contains invalid Base64 string", e);
             }
 
             if (cipherBytes.length < MIN_ENCRYPTED_LENGTH_BYTES) {
+                log.warn("Rejected encrypted database payload shorter than {} bytes (found {} bytes)",
+                        MIN_ENCRYPTED_LENGTH_BYTES, cipherBytes.length);
                 throw new IllegalStateException(
                         "Encrypted data is too short: expected at least " + MIN_ENCRYPTED_LENGTH_BYTES
                                 + " bytes, but found " + cipherBytes.length
@@ -171,8 +179,10 @@ public class AesGcmStringConverter implements AttributeConverter<String, String>
             cipher.init(Cipher.DECRYPT_MODE, getSecretKey(), parameterSpec);
 
             byte[] plainTextBytes = cipher.doFinal(cipherTextWithTag);
+            log.debug("Decrypted attribute payload using AES-256-GCM");
             return new String(plainTextBytes, StandardCharsets.UTF_8);
         } catch (GeneralSecurityException e) {
+            log.warn("AES-256-GCM decryption failed: {}", e.getMessage());
             throw new IllegalStateException("Failed to decrypt attribute using AES-256-GCM", e);
         }
     }
