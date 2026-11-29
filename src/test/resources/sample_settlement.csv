@@ -1,0 +1,6 @@
+client_code,company_name,billing_email,credit_limit,invoice_number,invoice_date,due_date,total_amount,sku_code,description,quantity,unit_price,tax_rate,transaction_ref,amount_paid,payment_method,settled_at
+CL-ALPHA,Alpha Logistics Inc,billing@alpha.test,75000.00,INV-ALPHA-001,2026-11-01,2026-12-01,1200.00,SKU-LOG-01,Freight Dispatch License,2,500.00,20.00,UTR-ALPHA-001,700.00,NEFT,2026-11-10T09:00:00Z
+CL-ALPHA,Alpha Logistics Inc,billing@alpha.test,75000.00,INV-ALPHA-001,2026-11-01,2026-12-01,1200.00,SKU-LOG-02,Port Customs Addon,1,200.00,0.00,UTR-ALPHA-002,500.00,WIRE,2026-11-12T14:30:00Z
+CL-BETA,Beta Retail Group,ap@beta.test,50000.00,INV-BETA-001,2026-11-05,2026-12-05,950.00,SKU-POS-01,POS Terminal Suite,1,850.00,11.76,UTR-BETA-001,450.00,ACH,2026-11-15T11:20:00Z
+CL-GAMMA,Gamma Supplies Co,finance@gamma.test,60000.00,INV-GAMMA-ERR,2026-11-08,2026-12-08,500.00,SKU-SUP-01,Warehouse Scanner,1,500.00,0.00,UTR-GAMMA-OVR,650.00,CARD,2026-11-18T16:45:00Z
+CL-DELTA,Delta Cloud Services,ar@delta.test,80000.00,INV-DELTA-ERR,2026-11-09,2026-12-09,400.00,SKU-CLD-01,Managed Backup Node,2,-150.00,10.00,UTR-DELTA-NEG,400.00,WIRE,2026-11-19T08:10:00Z
