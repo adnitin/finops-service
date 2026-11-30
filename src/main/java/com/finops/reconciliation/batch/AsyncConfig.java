@@ -7,6 +7,7 @@ import org.springframework.batch.core.launch.support.TaskExecutorJobLauncher;
 import org.springframework.batch.core.repository.JobRepository;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.batch.BatchTaskExecutor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
@@ -38,6 +39,7 @@ public class AsyncConfig {
      * {@link MdcTaskDecorator} so correlation IDs flow across async boundaries.
      */
     @Primary
+    @BatchTaskExecutor
     @Bean(name = {"applicationTaskExecutor", "batchTaskExecutor"})
     public ThreadPoolTaskExecutor applicationTaskExecutor(MdcTaskDecorator mdcTaskDecorator) {
         ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
@@ -59,7 +61,7 @@ public class AsyncConfig {
      * Asynchronous {@link JobLauncher} executing Spring Batch jobs on the MDC-propagating thread pool.
      */
     @Primary
-    @Bean(name = {"asyncJobLauncher", "jobLauncher"})
+    @Bean(name = "asyncJobLauncher")
     public JobLauncher asyncJobLauncher(
             JobRepository jobRepository,
             @Qualifier("applicationTaskExecutor") TaskExecutor taskExecutor) throws Exception {
